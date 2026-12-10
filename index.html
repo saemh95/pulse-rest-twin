@@ -218,7 +218,7 @@ body.cine .rail,body.cine .time{opacity:.3}
   <p>숫자의 출처: 장면·음악 레벨·벽 강도는 TD 분석 로그, 벽의 색은 재생 중인 영상을 실시간 측정, 게스트(6명)와 자세는 시뮬레이션.</p>
   <h3>이 순간 검증하는 것</h3><table id="infoT"></table>
   <h3>크레딧</h3>
-  <p class="note-s">에셋: Poly Haven (CC0) · Low Poly People (free pack) · Drink Glasses Pack, Ethereal Grace · Dessert Stand, OlegVerenko · Food Pack, Adrift Team (Fab Standard License) · “Game Ready | Free Chocolates” by Saritasa / Anna Denisova (CC BY) · 음악: ElevenLabs Music 섹션 트랙 + 오프닝 드론과 해돋이는 자체 합성</p>
+  <p class="note-s">소리: 섹션 음악 8곡을 90초로 이어 붙여 벽 영상에 넣었습니다(장면 시각과 동기). 에셋: Poly Haven (CC0) · Low Poly People (free pack) · Drink Glasses Pack, Ethereal Grace · Dessert Stand, OlegVerenko · Food Pack, Adrift Team (Fab Standard License) · “Game Ready | Free Chocolates” by Saritasa / Anna Denisova (CC BY) · 음악: ElevenLabs Music 섹션 트랙 + 오프닝 드론과 해돋이는 자체 합성</p>
   <button class="ghost" id="infoClose" style="align-self:flex-start">닫기</button>
 </div></div>
 <div class="time">
@@ -350,7 +350,7 @@ const wallMat=new THREE.ShaderMaterial({uniforms:U,
   col+=mix(sunCol,vec3(1.,.93,.9),clamp(halo*.25,0.,1.))*(disc*1.4+hl);
   col+=vec3(1.,.5,.24)*(1.-smoothstep(0.,warm*.95+.02,vUv.y))*warm*.9;
   gl_FragColor=vec4(col,1.);}`});
-const wallVid=document.createElement('video');wallVid.src='wall.mp4?v=7';wallVid.muted=true;wallVid.playsInline=true;wallVid.preload='auto';wallVid.crossOrigin='anonymous';
+const wallVid=document.createElement('video');wallVid.src='wall.mp4?v=9';wallVid.muted=true;wallVid.playsInline=true;wallVid.preload='auto';wallVid.crossOrigin='anonymous';
 const wallTex=new THREE.VideoTexture(wallVid);wallTex.encoding=THREE.sRGBEncoding;
 const wallVMat=new THREE.MeshBasicMaterial({map:wallTex,toneMapped:false});
 let wallPend=false;
@@ -611,9 +611,9 @@ function playSec(i,m){const s=SND[i];if(!s)return;const el=new Audio('audio/'+s.
   if(cur){const old=cur;fadeTo(old,0,1500,()=>old.pause());}cur=el;curIdx=i;}
 function stopSound(){if(cur){const old=cur;fadeTo(old,0,600,()=>old.pause());}cur=null;curIdx=-1;}
 let lastM=0;
-function soundTick(m){if(!soundOn)return;const i=secAt(m);if(i!==curIdx||Math.abs(m-lastM)>1.5)playSec(i,m);lastM=m;}
+function soundTick(m){return;const i=secAt(m);if(i!==curIdx||Math.abs(m-lastM)>1.5)playSec(i,m);lastM=m;}
 document.getElementById('sound').onclick=e=>{soundOn=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',soundOn);e.currentTarget.textContent=soundOn?'소리 끄기':'소리 켜기';
-  if(soundOn)playSec(secAt(m),m);else stopSound();};
+  wallVid.muted=!soundOn;wallVid.volume=.9;if(soundOn&&wallVid.paused&&playing){wallVid.play().catch(()=>{});}};   // the soundtrack lives in the wall video: picture and sound share one clock
 
 /* ================= frame ================= */
 function p(id){return document.getElementById(id);}
