@@ -536,11 +536,10 @@ const dP=new THREE.Vector3(),dT=new THREE.Vector3(),cT=new THREE.Vector3(),q1=ne
 let shotNow=-1,lastDirM=-9,fadeT=0;const fadeEl=document.getElementById('fade');
 function shotAt(m){for(let i=0;i<SHOTS.length;i++)if(m<SHOTS[i][1])return i;return SHOTS.length-1;}
 function director(m,dt,now){const i=shotAt(m),S=SHOTS[i];let k=Math.max(0,Math.min(1,(m-S[0])/(S[1]-S[0])));
-  if(S[6])k=Math.max(0,(k-S[6])/(1-S[6]));let e=k*k*(3-2*k);if(RM)e=.5;
+  if(S[6])k=Math.max(0,(k-S[6])/(1-S[6]));let e=k*k*(3-2*k);   // always a moving camera (owner's choice: pan-through, never black cuts)
   dP.fromArray(S[2]).lerp(q1.fromArray(S[4]),e);dT.fromArray(S[3]).lerp(q2.fromArray(S[5]),e);
   let snap=shotNow<0||Math.abs(m-lastDirM)>2.5;
-  if(i!==shotNow){if(RM&&shotNow>=0){fadeEl.style.opacity=1;fadeT=now+450;}shotNow=i;}
-  if(RM&&fadeT){if(now<fadeT)return;snap=true;fadeT=0;fadeEl.style.opacity=0;}
+  if(i!==shotNow)shotNow=i;
   lastDirM=m;
   if(snap){camera.position.copy(dP);cT.copy(dT);}
   else{camera.position.lerp(dP,1-Math.exp(-dt/1.1));cT.lerp(dT,1-Math.exp(-dt/1.6));}
@@ -690,7 +689,7 @@ document.getElementById('infoBtn').onclick=()=>infoEl.hidden=false;document.getE
 infoEl.addEventListener('click',e=>{if(e.target===infoEl)infoEl.hidden=true;});
 document.getElementById('dataBtn').onclick=e=>{const on=!document.body.classList.contains('datOpen');document.body.classList.toggle('datOpen',on);e.currentTarget.setAttribute('aria-pressed',on);printUpTo=-1;};
 addEventListener('keydown',e=>{if(e.key==='Escape'){infoEl.hidden=true;}});
-if(location.hash==='#debug')window.__sim={seek:x=>{m=x;},get m(){return m;},cam:camera,begin,setSpeed:x=>{speed=x;}};
+if(location.hash==='#debug')window.__sim={get snd(){return cur?{paused:cur.paused,t:cur.currentTime,v:cur.volume,src:cur.src,err:cur.error&&cur.error.code,rs:cur.readyState,soundOn}:{none:true,soundOn};},seek:x=>{m=x;},get m(){return m;},cam:camera,begin,setSpeed:x=>{speed=x;}};
 requestAnimationFrame(frame);
 })();
 </script>
