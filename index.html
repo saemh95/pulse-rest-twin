@@ -110,13 +110,13 @@ body.walking #data,body.walking #phase .test{display:none}
 <div id="stage"></div>
 
 <div id="load" role="status" aria-live="polite"><div class="in">
-  <b>Listing Party 공간을 불러오는 중</b>
+  <b>Pulse Rest 공간을 불러오는 중</b>
   <div class="bar"><i id="loadBar"></i></div>
   <span id="loadTxt">3D 모델 0.0 / 9.5 MB</span>
 </div></div>
 
 <div class="rail">
-  <div class="brand"><b>The Pulse · Rest</b><span>Listing Party 디지털 트윈 · 20:00–21:30</span></div>
+  <div class="brand"><b>The Pulse · Rest</b><span>90분 휴식 세션 디지털 트윈 · 20:00–21:30</span></div>
   <div class="group" role="group" aria-label="시점">
     <button id="v-auto" aria-pressed="true">자동 시점</button>
     <button id="v-section" aria-pressed="false">전경</button>
@@ -150,22 +150,22 @@ body.walking #data,body.walking #phase .test{display:none}
 
 <aside class="panel" id="data" aria-label="오늘 밤의 데이터">
   <div class="eyebrow" id="d-no">Pulse Rest No.01 · 오늘 밤의 데이터</div>
-  <div class="swatch"><i id="sunSw"></i><span id="sunTxt">스크린의 해 · 토큰을 기다리는 중</span></div>
-  <div class="tok" id="tokens"></div>
+  <div class="swatch"><i id="sunSw"></i><span id="sunTxt">벽의 색 · 영상에서 실측</span></div>
+  <div class="row"><span>지금 장면</span><b id="actTxt">ARRIVE</b></div>
   <div class="hide-s">
-    <div class="row"><span>음악 에너지</span><b id="eTxt">0.20</b></div>
+    <div class="row"><span>음악 레벨 · TD 분석</span><b id="eTxt">0.00</b></div>
     <div class="meter" id="meter"></div>
+    <div class="row"><span>벽 강도 · TD</span><b id="iTxt">0.00</b></div>
   </div>
   <div class="row"><span>도착</span><b id="c-arr">0 / 14</b></div>
   <div class="row"><span>매트에 누움</span><b id="c-lie">0</b></div>
   <div class="row"><span>읽는 벽</span><b id="c-read">0</b></div>
   <div class="row"><span>Afterglow 바</span><b id="c-after">0</b></div>
   <div class="row"><span>조용한 소파</span><b id="c-sofa">0</b></div>
-  <div id="print"><div class="eyebrow">PULSE PRINT</div><canvas id="printCv" width="480" height="600" aria-label="이 회차의 데이터로 만든 기록 이미지"></canvas></div>
-  <button id="reseed">다른 밤 시뮬레이션</button>
-  <div class="note-s hide-s">Listing Party 공간 모델 · 게스트 6명 · 인물은 저폴리 팩에서 종류별 1명씩 · 토큰 색과 수치는 시뮬레이션</div>
+  <div id="print"><div class="eyebrow">PULSE PRINT · 그날의 흐름 한 줄</div><canvas id="printCv" width="480" height="300" aria-label="이 회차의 음악과 벽 데이터로 그린 한 줄"></canvas></div>
+  <div class="note-s hide-s">벽 영상과 TD 수치: 테스트 음악(2분 43초)으로 TouchDesigner를 실제로 돌린 결과를 90분에 배치 · 사람의 자세와 동선은 시뮬레이션 · 공간은 언더시티 레퍼런스(실제 장소 미정) · 인물은 저폴리 팩에서 종류별 1명씩</div>
   <div class="note-s hide-s">에셋: Poly Haven (CC0) · Low Poly People (free pack) · Drink Glasses Pack, Ethereal Grace · Dessert Stand, OlegVerenko · Food Pack, Adrift Team (Fab Standard License) · “Game Ready | Free Chocolates” by Saritasa / Anna Denisova (CC BY)</div>
-  <div class="note-s hide-s">음악: ElevenLabs Music으로 생성한 섹션 트랙 + Side A 오프닝 드론과 해돋이는 자체 합성 · 소리는 섹션별 미리듣기</div>
+  <div class="note-s hide-s">음악: ElevenLabs Music으로 생성한 섹션 트랙 + 듣기 1부 오프닝 드론과 해돋이는 자체 합성 · 소리는 섹션별 미리듣기</div>
 </aside>
 
 <div class="time">
@@ -193,34 +193,49 @@ body.walking #data,body.walking #phase .test{display:none}
 (function(){
 /* ================= session content ================= */
 const PHASES=[
-  {a:0,b:10,key:'entry',seg:'① 입장',eye:'① 입장 · 0–10분 · 20:00',title:'Before anything, tea.',
-   body:'신발을 벗고 휴대폰은 파우치에 넣습니다. 세 가지 색 토큰 중 하나를 고르고 차 한 잔을 받습니다. 고르는 건 이것 하나뿐입니다.',
+  {a:0,b:10,key:'entry',seg:'입장',eye:'① 입장 · 20:00',title:'Before anything, tea.',
+   body:'신발을 벗고 휴대폰은 파우치에 넣습니다. 차 한 잔을 받고 자리를 찾습니다. 고를 것도, 말할 것도 없습니다.',
    test:'진입 장벽 — 도착부터 자리에 앉기까지 걸린 시간, 혼자 온 사람의 비율'},
-  {a:10,b:15,key:'down',seg:'불 끄기',eye:'② 불 끄기 · 10–15분',title:'조명이 꺼지고, 모두가 눕는다',
-   body:'호스트의 짧은 두 문장, 조명 OFF, 첫 음. 모두가 같은 순간에 같은 행동을 하는 첫 공통의 순간입니다.',
+  {a:10,b:15,key:'down',seg:'불 끄기',eye:'② 불 끄기 · 20:10',title:'조명이 꺼지고, 모두가 눕는다',
+   body:'호스트의 짧은 두 문장, 조명 OFF, 징 한 번. 벽 가운데에서 링 하나가 퍼집니다. 모두가 같은 순간에 같은 행동을 합니다.',
    test:'공동의 현존 — 안내 없이도 모두가 같은 행동으로 들어가는가 (관찰)'},
-  {a:15,b:50,key:'sideA',seg:'Side A · 함께',sig:true,eye:'③ Side A · 15–50분',title:'라이브 앰비언트, 스크린의 해',
-   body:'연주자의 라이브 셋. 프로젝션 벽의 영상은 음악에 낮은 강도로 반응하고, 42분 무렵 오늘 밤 토큰 색으로 해가 한 번 피어오릅니다.',
-   test:'데이터 비주얼 체감 — "화면이 소리와 우리에게 반응하는 걸 느꼈다" 응답률'},
-  {a:50,b:55,key:'turn',seg:'판 뒤집기',eye:'④ 판 뒤집기 · 50–55분',title:'Side B로 넘어가는 시간',
-   body:'빛이 조금 올라오고 스크린에 "SIDE B"가 떠오릅니다. 호스트가 조용히 차를 다시 채웁니다.',
-   test:'자율성 — 이 시점에 자리를 옮긴 사람의 비율'},
-  {a:55,b:80,key:'sideB',seg:'Side B · 각자',eye:'⑤ Side B · 55–80분',title:'머무르기, 읽기, Afterglow',
-   body:'계속 누워 듣거나, 램프가 켜진 벽에서 읽거나, Afterglow 바에서 차와 핑거푸드를 두고 낮게 대화합니다. 사진은 바에서만.',
-   test:'참여 방식 분포 (감상·휴식·대화), 혼자 온 사람 중 대화가 생긴 비율'},
-  {a:80,b:90,key:'close',seg:'마무리',eye:'⑥ 마무리 · 80–90분 · 21:30 종료',title:'해돋이 조명과 PULSE PRINT',
-   body:'조명이 천천히 밝아지고 차가운 차가 나옵니다. 오늘 밤의 데이터로 만든 PULSE PRINT와 다음 회차 초대 카드를 받고 21:30에 문을 닫습니다.',
-   test:'재방문 의향, PULSE PRINT 공유율, 3문항 이내 설문 응답'}
+  {a:15,b:32,key:'l1',seg:'듣기 1부',eye:'③ 듣기 1부 · 20:15',title:'누워서, 같은 음악을',
+   body:'벽의 선과 입자가 음악에 반응합니다. 저음은 선의 굵기와 떨림, 고음은 입자의 반짝임, 박자는 숨 쉬는 속도가 됩니다.',
+   test:'데이터 비주얼 체감 — "화면이 소리에 반응하는 걸 느꼈다" 응답률'},
+  {a:32,b:42,key:'rise',seg:'상승',eye:'④ 상승 · 20:32',title:'음악이 차오른다',
+   body:'색이 바이올렛으로 바뀌고 흐름이 빨라집니다. 수평선 아래에서 빛이 조금씩 올라옵니다.',
+   test:'몰입 — 누운 자세가 유지되는 비율 (IR 자세 데이터)'},
+  {a:42,b:50,key:'bloom',seg:'해가 떠오른다',sig:true,eye:'⑤ 하이라이트 · 20:42',title:'해가 떠오르는 순간',
+   body:'해가 수평선 위로 떠오르고, 해 근처의 선이 해를 피해 벌어지며 금빛으로 물듭니다. 90분 중 가장 밝은 단 한 번의 순간입니다.',
+   test:'공동의 현존 — 모두가 같은 장면을 함께 본 순간이 있었는가'},
+  {a:50,b:55,key:'sink',seg:'가라앉기',eye:'⑥ 가라앉기 · 20:50',title:'해만 남았다가 사라진다',
+   body:'선과 입자가 먼저 가라앉고 해가 잠시 남았다가 사라집니다. 종소리에 맞춰 희미한 링이 퍼집니다.',
+   test:'쉼 — 이 구간에 잠든 것으로 보이는 비율 (추정)'},
+  {a:55,b:65,key:'l2',seg:'듣기 2부',eye:'⑦ 듣기 2부 · 20:55',title:'조금 더 낮고, 조금 더 깊게',
+   body:'딥블루의 차분한 흐름. 계속 누워 있어도, 일어나 앉아도 괜찮습니다.',
+   test:'자율성 — 자세를 바꾼 사람의 비율'},
+  {a:65,b:80,key:'after',seg:'여운 · 바',eye:'⑧ 여운 · 바 · 21:05',title:'Afterglow',
+   body:'바에서 차와 핑거푸드를 두고 낮게 대화합니다. 벽은 가장 은은한 상태로 내려갑니다. 사진은 바에서만.',
+   test:'자연스러운 연결 — 혼자 온 사람 중 대화가 생긴 비율'},
+  {a:80,b:90,key:'close',seg:'마무리',eye:'⑨ 마무리 · 21:20 · 21:30 종료',title:'그날의 흐름이 한 줄로',
+   body:'오늘 밤 음악과 벽의 기록이 수평선 위에 한 줄로 그려지고, 조명이 해돋이처럼 밝아집니다. 같은 데이터로 만든 PULSE PRINT 엽서를 받고 21:30에 문을 닫습니다.',
+   test:'재방문 의향, PULSE PRINT 공유율, 입장·퇴장 피로도 1–5점'}
 ];
-const TOKENS=[{name:'앰버',hex:'#F2A65A'},{name:'로즈',hex:'#E06C8A'},{name:'딥 블루',hex:'#5B7BE0'}];
 const NG=6, PEAK=42; const ARRV=[1,2.5,3,4,5.5,7];
+/* TouchDesigner analysis log (rest_v7_test), one value per half minute, 0–90 min: wall intensity ×100, music level ×100, act index */
+const TDI=[55,55,55,52,50,48,46,44,43,42,40,39,38,42,49,49,48,45,45,43,39,28,27,30,30,30,29,28,27,27,34,36,36,36,38,39,41,41,42,42,42,43,44,43,43,43,43,44,45,45,45,45,45,45,45,46,46,45,45,45,45,45,45,45,66,67,69,68,69,69,71,72,73,73,74,74,74,74,75,75,73,74,74,73,93,92,90,89,88,88,86,86,87,87,86,85,85,85,86,87,60,49,46,44,42,40,38,36,35,34,35,35,35,35,35,35,37,41,41,40,39,38,37,37,41,41,40,39,38,37,27,26,26,26,27,28,31,30,30,30,30,29,29,29,29,28,28,28,28,28,28,27,27,27,28,28,28,28,28,28,28,28,37,49,55,55,55,55,55,54,54,54,53,52,52,51,52,52,51,60,60];
+const TDL=[100,100,94,80,74,68,62,56,51,47,43,39,35,60,73,73,68,60,58,52,52,55,51,67,65,64,60,55,52,48,10,10,10,12,17,20,25,27,28,28,29,32,34,34,34,34,34,37,38,39,40,39,39,39,40,42,43,42,42,41,42,42,42,41,70,72,77,75,77,76,83,86,86,86,89,89,89,90,92,92,87,88,90,86,88,86,82,80,80,79,76,74,77,77,75,74,74,73,74,78,79,72,64,56,49,41,35,30,26,23,16,16,15,15,16,16,22,36,35,31,27,24,23,21,35,36,33,29,25,23,32,29,27,26,30,37,48,46,45,44,42,42,41,39,37,36,34,36,34,32,32,31,31,30,31,34,33,31,31,30,31,31,32,31,31,31,31,32,31,30,30,29,27,25,24,23,25,25,23,42,42];
+const TDA='0000000000000000000011111111112222222222222222222222222222222222333333333333333333334444444444444444555555555566666666666666666666777777777777777777777777777777778888888888888888888';
+const ACTN=['ARRIVE','DIM','LISTEN','RISE','BLOOM','TURN','DRIFT','AFTERGLOW','DAWN'];
+const ACTC=['#E08A3A','#B8682A','#3FB6CF','#B04FBF','#F2B15A','#9FB8D8','#3E7FD0','#C9BFA8','#F5A576'];
+function tdAt(arr,m){const x=Math.max(0,Math.min(180,m*2)),i=Math.floor(x),f=x-i;const a=arr[i],b=arr[Math.min(180,i+1)];return (a+(b-a)*f)/100;}
 
 /* ================= cues sampled from the Blender twin (minute → value) ================= */
 function curve(tb,m){if(m<=tb[0][0])return tb[0][1];for(let i=1;i<tb.length;i++){if(m<=tb[i][0]){const[a,va]=tb[i-1],[b,vb]=tb[i];const k=(m-a)/(b-a);const s=k*k*(3-2*k);return va+(vb-va)*s;}}return tb[tb.length-1][1];}
 const C={ // watts in the Blender scene
   pend:[[0,231],[10,210],[12,33],[13,12.6],[50,12.6],[52,54.6],[55,63],[80,63],[85,199],[90,260]],
   thr:[[0,300],[10,210],[12,24],[80,24],[85,240],[90,300]],
-  ag:[[0,78],[50,52],[55,260],[85,260],[90,156]],
+  ag:[[0,78],[50,52],[64,52],[66,260],[85,260],[90,156]],
   read:[[0,7.2],[50,7.2],[55,54],[80,54],[85,23.4],[90,18]],
   spill:[[0,28.5],[10,33],[15,19.5],[20,33],[25,46.5],[36,66],[38,95],[40,393],[42,805],[44,389],[46,86],[50,42],[55,33],[80,33],[85,51],[90,55.5]],
   sunrise:[[0,0],[80,0],[85,389],[90,600]],
@@ -236,18 +251,6 @@ const C={ // watts in the Blender scene
   energy:[[0,.2],[10,.15],[15,.2],[30,.45],[40,.75],[42,.92],[46,.45],[50,.3],[55,.25],[80,.25],[90,.15]]
 };
 
-/* ================= seeded night ================= */
-let night=1,rng;
-function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
-let GT=[],GARR=[];
-function planNight(){rng=mulberry(night*9973+17);const w=TOKENS.map(()=>.4+rng()*1.6),ws=w[0]+w[1]+w[2];
-  GT=[];GARR=[];for(let i=0;i<NG;i++){let r=rng()*ws,t=0;while(r>w[t]){r-=w[t];t++;}GT.push(Math.min(t,2));GARR.push(ARRV[i]);}
-  sunCol.copy(mixColor([0,0,0]));drawPrint(true);
-  document.getElementById('d-no').textContent='Pulse Rest No.'+String(night).padStart(2,'0')+' · 오늘 밤의 데이터';}
-const tokC=TOKENS.map(t=>new THREE.Color(t.hex));
-function tokenCounts(m){const c=[0,0,0];for(let i=0;i<NG;i++)if(m>=GARR[i])c[GT[i]]++;return c;}
-function mixColor(c){const tot=c[0]+c[1]+c[2];if(!tot)return new THREE.Color(0xDB6A48);
-  const w=c.map(v=>v*v),s=w[0]+w[1]+w[2];const col=new THREE.Color(0,0,0);tokC.forEach((t,i)=>{col.r+=t.r*w[i]/s;col.g+=t.g*w[i]/s;col.b+=t.b*w[i]/s;});return col;}
 const sunCol=new THREE.Color(0xDB6A48);
 
 /* ================= renderer ================= */
@@ -291,7 +294,7 @@ const wallMat=new THREE.ShaderMaterial({uniforms:U,
   col+=mix(sunCol,vec3(1.,.93,.9),clamp(halo*.25,0.,1.))*(disc*1.4+hl);
   col+=vec3(1.,.5,.24)*(1.-smoothstep(0.,warm*.95+.02,vUv.y))*warm*.9;
   gl_FragColor=vec4(col,1.);}`});
-const wallVid=document.createElement('video');wallVid.src='wall.mp4';wallVid.muted=true;wallVid.playsInline=true;wallVid.preload='auto';wallVid.crossOrigin='anonymous';
+const wallVid=document.createElement('video');wallVid.src='wall.mp4?v=7';wallVid.muted=true;wallVid.playsInline=true;wallVid.preload='auto';wallVid.crossOrigin='anonymous';
 const wallTex=new THREE.VideoTexture(wallVid);wallTex.encoding=THREE.sRGBEncoding;
 const wallVMat=new THREE.MeshBasicMaterial({map:wallTex,toneMapped:false});
 let wallPend=false;
@@ -379,14 +382,14 @@ loader.load('venue_twin.json',g=>{
     const ud=o.userData||{};
     if(/^PPL_/.test(n)){o.visible=false;return;}
     if(ud.person){const P=people[ud.person]||(people[ud.person]={nodes:[],win:[]});P.nodes.push(o);
-      if(!P.win.length&&ud.vis&&ud.vis!=='always')P.win=ud.vis.split(';').map(s=>s.split('-').map(Number));}
+      if(!P.win.length&&ud.vis&&ud.vis!=='always')P.win=deckWin(ud.vis.split(';').map(s=>s.split('-').map(Number)));}
   });
   root.updateMatrixWorld(true);
   const box=new THREE.Box3(),c=new THREE.Vector3();
   Object.entries(people).forEach(([k,P])=>{box.makeEmpty();P.nodes.forEach(n=>box.expandByObject(n));box.getCenter(c);
     P.guest=/^P\d\d_/.test(k);P.zone=zoneOf(c.x,c.z);P.lying=(box.max.y-box.min.y)<.6;});
   new THREE.GLTFLoader().load('people_v03.glb',pg=>{scene.add(pg.scene);pg.scene.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(tintMat);}
-    const ud=o.userData||{};if(ud.person){const P=people[ud.person]||(people[ud.person]={nodes:[],win:[]});P.nodes.push(o);if(!P.win.length&&ud.vis)P.win=ud.vis.split(';').map(s=>s.split('-').map(Number));}});
+    const ud=o.userData||{};if(ud.person){const P=people[ud.person]||(people[ud.person]={nodes:[],win:[]});P.nodes.push(o);if(!P.win.length&&ud.vis)P.win=deckWin(ud.vis.split(';').map(s=>s.split('-').map(Number)));}});
     pg.scene.updateMatrixWorld(true);const bx=new THREE.Box3(),cc=new THREE.Vector3();
     Object.entries(people).forEach(([k,P])=>{if(P.zone)return;bx.makeEmpty();P.nodes.forEach(n=>bx.expandByObject(n));bx.getCenter(cc);P.guest=/^P\d\d_/.test(k);P.zone=zoneOf(cc.x,cc.z);P.lying=/_lie$/.test(k)||(bx.max.y-bx.min.y)<.6;});
     ready=true;document.getElementById('load').hidden=true;});
@@ -395,31 +398,36 @@ err=>{loadTxt.textContent='3D 모델을 불러오지 못했습니다. 페이지�
 
 const ZONES={thr:[4.95,8.25,-3.3,-.5],stay:[-3.5,5.5,1.75,5.35],read:[6.65,8.35,1.3,5.3],after:[-.74,4.86,-2.0,-.3],sofa:[-5.1,-2.1,3.4,5.8],perf:[-4.7,-2.1,-.9,1.1]};
 function zoneOf(x,z){for(const k in ZONES){const r=ZONES[k];if(x>=r[0]-.3&&x<=r[1]+.3&&z>=r[2]-.3&&z<=r[3]+.3)return k;}return 'other';}
+const SHIFT_BAR=-15.5; // Blender people go to the bar ~80.7–82.2 min; the deck puts Afterglow at 65 min
+function deckWin(w){return w.map(([a,b])=>[(a>=80&&a<83)?a+SHIFT_BAR:a,(b>=80&&b<83)?b+SHIFT_BAR:b]);}
 function visAt(P,m){if(!P.win.length)return true;return P.win.some(([a,b])=>m>=a&&m<b);}
 
 /* ================= data panel ================= */
-const tokEl=document.getElementById('tokens');
-tokEl.innerHTML=TOKENS.map((t,i)=>`<div class="row"><span>${t.name} 토큰</span><b id="tk${i}">0</b></div><div class="bar"><i id="tb${i}" style="background:${t.hex};width:0%"></i></div>`).join('');
 const meter=document.getElementById('meter');for(let i=0;i<24;i++){const b=document.createElement('i');b.style.height='10%';meter.appendChild(b);}
 const meterBars=[...meter.children];const eHist=new Array(24).fill(.2);
 function hex(c){return '#'+c.getHexString();}
-const pcv=document.getElementById('printCv'),pg=pcv.getContext('2d');let printDrawn=false;
-function drawPrint(reset){if(reset){printDrawn=false;return;}
-  const c=[0,0,0];GT.forEach(t=>c[t]++);const col=hex(mixColor(c));const w=480;
-  pg.fillStyle='#0d0b0d';pg.fillRect(0,0,w,600);
-  const cx=w/2,cy=250;const gr=pg.createRadialGradient(cx,cy,10,cx,cy,170);gr.addColorStop(0,col);gr.addColorStop(.45,col+'88');gr.addColorStop(1,'#0d0b0d00');
-  pg.fillStyle=gr;pg.beginPath();pg.arc(cx,cy,170,0,7);pg.fill();pg.fillStyle=col;pg.beginPath();pg.arc(cx,cy,58,0,7);pg.fill();
-  GT.forEach((t,i)=>{const a=-Math.PI/2+i/NG*Math.PI*2;pg.fillStyle=TOKENS[t].hex;pg.beginPath();pg.arc(cx+Math.cos(a)*120,cy+Math.sin(a)*120,7,0,7);pg.fill();});
-  pg.strokeStyle='rgba(238,231,221,.85)';pg.lineWidth=2;pg.beginPath();
-  for(let m=0;m<=90;m+=.5){const x=40+m/90*400,y=490-curve(C.energy,m)*70;m?pg.lineTo(x,y):pg.moveTo(x,y);}pg.stroke();
-  pg.strokeStyle='rgba(238,231,221,.2)';pg.beginPath();pg.moveTo(40,490);pg.lineTo(440,490);pg.stroke();
-  pg.fillStyle='#EEE7DD';pg.font='600 22px "Space Grotesk",sans-serif';pg.textAlign='left';pg.fillText('PULSE REST No.'+String(night).padStart(2,'0'),40,48);
-  pg.font='400 15px "Noto Sans KR",sans-serif';pg.fillStyle='#9C958B';pg.fillText('20:00–21:30 · 게스트 '+NG+'명',40,72);
-  pg.fillText(TOKENS.map((t,i)=>t.name+' '+c[i]).join(' · '),40,540);pg.fillText('바깥 원: 게스트의 토큰 · 아래 선: 음악 에너지',40,564);printDrawn=true;}
+const pcv=document.getElementById('printCv'),pg=pcv.getContext('2d');let printUpTo=-1;
+/* PULSE PRINT: the same data the wall draws at 21:20 — one line, thickness = wall intensity, colour = the act at that minute */
+function drawPrint(m){const upto=Math.min(80,m);if(Math.abs(upto-printUpTo)<.25)return;printUpTo=upto;
+  const W=480,H=300,x0=40,x1=440,cy=168;pg.fillStyle='#0d0b0d';pg.fillRect(0,0,W,H);
+  pg.fillStyle='#EEE7DD';pg.font='600 20px "Space Grotesk",sans-serif';pg.textAlign='left';pg.fillText('PULSE REST No.01',x0,44);
+  pg.font='400 13px "Noto Sans KR",sans-serif';pg.fillStyle='#9C958B';pg.fillText('20:00–21:20 · 음악과 벽의 기록',x0,66);
+  pg.strokeStyle='rgba(238,231,221,.14)';pg.lineWidth=1;pg.beginPath();pg.moveTo(x0,cy);pg.lineTo(x1,cy);pg.stroke();
+  for(let k=0;k<=upto*2;k++){const mm=k/2,x=x0+mm/80*(x1-x0),v=tdAt(TDI,mm),h=1.5+30*Math.pow(v,1.6);
+    pg.fillStyle=ACTC[+TDA[k]];pg.globalAlpha=.85;pg.fillRect(x,cy-h,(x1-x0)/160+.6,2*h);}
+  pg.globalAlpha=1;pg.fillStyle='#9C958B';pg.font='400 12px "Noto Sans KR",sans-serif';
+  [[0,'20:00'],[42,'20:42 해'],[65,'21:05'],[80,'21:20']].forEach(([mm,t])=>{const x=x0+mm/80*(x1-x0);if(mm<=upto)pg.fillText(t,Math.min(x,x1-40),cy+58);});
+  pg.fillText('두께 = 벽 강도 · 색 = 그 순간의 장면 (TD 로그)',x0,H-22);}
+/* the wall video is measured, not guessed: its average colour lights the room */
+const smp=document.createElement('canvas');smp.width=16;smp.height=6;const sg=smp.getContext('2d',{willReadFrequently:true});
+let wallLum=0,lastSmp=0;const wallCol=new THREE.Color(0xDB6A48);
+function sampleWall(now){if(now-lastSmp<120||!wallVid.videoWidth)return;lastSmp=now;
+  try{sg.drawImage(wallVid,0,0,16,6);const d=sg.getImageData(0,0,16,6).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];}
+    const n=d.length/4;r/=n*255;g/=n*255;b/=n*255;wallLum=.2126*r+.7152*g+.0722*b;const mx=Math.max(r,g,b,1e-3);wallCol.setRGB(r/mx,g/mx,b/mx);}catch(e){}}
 
 /* ================= timeline ================= */
 const track=document.getElementById('track');
-PHASES.forEach(p=>{const s=document.createElement('div');s.className='seg'+(p.sig?' sig':'')+((p.key==='down'||p.key==='turn')?' dim':'');
+PHASES.forEach(p=>{const s=document.createElement('div');s.className='seg'+(p.sig?' sig':'')+((p.key==='down'||p.key==='sink')?' dim':'');
   s.style.flex=(p.b-p.a)+' 0 0';s.textContent=p.seg;s.title=p.seg+' · '+p.a+'–'+p.b+'분';track.appendChild(s);});
 const pk=document.createElement('div');pk.className='peak';pk.style.left=(PEAK/90*100)+'%';track.appendChild(pk);
 const headEl=document.createElement('div');headEl.className='head';track.appendChild(headEl);
@@ -435,7 +443,6 @@ function setPlay(p){playing=p;playBtn.setAttribute('aria-pressed',p);playBtn.tex
 setPlay(playing);
 playBtn.onclick=()=>{if(!playing&&m>=90)m=0;setPlay(!playing);};
 document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{speed=+b.dataset.sp;document.querySelectorAll('[data-sp]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
-document.getElementById('reseed').onclick=()=>{night++;planNight();};
 
 /* ================= views (the Blender render cameras) ================= */
 const VIEWS={
@@ -455,7 +462,7 @@ function setAuto(a){auto=a;document.getElementById('v-auto').setAttribute('aria-
 VK.forEach(k=>document.getElementById('v-'+k).onclick=()=>{if(walking)setWalk(false);setAuto(false);go(k);});
 document.getElementById('v-auto').onclick=()=>{if(walking)setWalk(false);setAuto(!auto);};
 controls.addEventListener('start',()=>{if(auto&&!anim)setAuto(false);});
-function autoView(m){if(m<10)return'entry';if(m<15)return'section';if(m<50)return(m>30&&m<48)?'lying':(m<22?'perf':'section');if(m<55)return'section';if(m<72)return'after';return'section';}
+function autoView(m){if(m<10)return'entry';if(m<15)return'section';if(m<20)return'perf';if(m<46)return'lying';if(m<55)return'section';if(m<65)return'lying';if(m<78)return'after';return'section';}
 document.getElementById('labels').onclick=e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',on);document.body.classList.toggle('labels-off',!on);};
 
 /* ================= walk mode ================= */
@@ -497,7 +504,7 @@ function walkStep(dt){
 
 /* zone labels */
 const LABELS=[
-  {t:'입구 · 토큰과 차',p:[6.6,1.7,-1.9],c:'#F2A65A'},
+  {t:'입구 · 신발과 차',p:[6.6,1.7,-1.9],c:'#F2A65A'},
   {t:'머무는 존 · 매트 11',p:[1.0,.6,3.55],c:'#C9C3B8'},
   {t:'읽는 벽 · 램프',p:[7.5,1.5,3.3],c:'#ffc28a'},
   {t:'Afterglow 바 · 차와 핑거푸드',p:[2.06,1.4,-1.15],c:'#F2A65A'},
@@ -527,30 +534,25 @@ document.getElementById('sound').onclick=e=>{soundOn=e.currentTarget.getAttribut
 
 /* ================= frame ================= */
 function p(id){return document.getElementById(id);}
-const els={eye:p('p-eye'),title:p('p-title'),body:p('p-body'),test:p('p-test'),clock:p('clock'),ph:p('phName'),arr:p('c-arr'),lie:p('c-lie'),read:p('c-read'),after:p('c-after'),sofa:p('c-sofa'),sunSw:p('sunSw'),sunTxt:p('sunTxt'),e:p('eTxt'),print:p('print')};
+const els={eye:p('p-eye'),title:p('p-title'),body:p('p-body'),test:p('p-test'),clock:p('clock'),ph:p('phName'),arr:p('c-arr'),lie:p('c-lie'),read:p('c-read'),after:p('c-after'),sofa:p('c-sofa'),sunSw:p('sunSw'),sunTxt:p('sunTxt'),e:p('eTxt'),i:p('iTxt'),act:p('actTxt'),print:p('print')};
 let phaseNow=-1,last=performance.now(),wallT=0;const v3=new THREE.Vector3();
 const K=1/48; // Blender watts → three.js point-light intensity
-planNight();
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;const t=now/1000;
   if(playing&&!drag){m+=dt*speed;if(m>=90){m=90;setPlay(false);}}
-  const pi=PHASES.findIndex(q=>m<q.b);const P=PHASES[pi<0?5:pi];
+  const pi=PHASES.findIndex(q=>m<q.b);const P=PHASES[pi<0?PHASES.length-1:pi];
   if(pi!==phaseNow){phaseNow=pi;els.eye.textContent=P.eye;els.title.textContent=P.title;els.body.textContent=P.body;els.test.textContent=P.test;els.ph.textContent=P.seg;}
   const hh=20+Math.floor(m/60),mm=Math.floor(m%60);els.clock.textContent=hh+':'+String(mm).padStart(2,'0');
   headEl.style.left=(m/90*100)+'%';track.setAttribute('aria-valuenow',Math.round(m));
   // light cues
   const pend=curve(C.pend,m);LT.pend.forEach(L=>L.intensity=pend*K);amb.intensity=.035+pend/231*.3;
   LT.thr.intensity=curve(C.thr,m)*K;LT.ag.intensity=curve(C.ag,m)*K*.8;LT.read.forEach(L=>L.intensity=curve(C.read,m)/12);
-  LT.spill.intensity=curve(C.spill,m)*K*.3;LT.spill.color.copy(sunCol).lerp(new THREE.Color(0xED8A6E),.5);LT.sunrise.intensity=curve(C.sunrise,m)*K;
+  sampleWall(now);LT.spill.intensity=.15+wallLum*12;LT.spill.color.lerp(wallCol,.15);LT.sunrise.intensity=curve(C.sunrise,m)*K;
   // projection
-  const counts=tokenCounts(m);sunCol.lerp(mixColor(counts),.05);
   const E=curve(C.energy,m)*(.85+.15*Math.pow(Math.max(0,Math.sin(t*Math.PI*1.1)),8));
   wallT+=dt*curve(C.speed,m)*6*(1+E);syncWall();
   U.t.value=wallT;U.gain.value=curve(C.gain,m)*(.75+.35*E);U.width.value=.010+.004*curve(C.gather,m);U.gather.value=curve(C.gather,m);
   U.tint.value=curve(C.tint,m);U.sunR.value=curve(C.sunR,m);U.halo.value=curve(C.halo,m);U.warm.value=curve(C.warm,m);U.energy.value=E;
-  if(m>=1&&m<9){setWord('No.'+String(night).padStart(2,'0'));wordMat.opacity=Math.min(1,(m-1)/1)*Math.min(1,(9-m)/1)*.9;}
-  else if(m>=50.5&&m<55.5){setWord('SIDE B');wordMat.opacity=Math.min(1,(m-50.5)/1)*Math.min(1,(55.5-m)/1)*.9;}
-  else if(m>=88){setWord('No.'+String(night).padStart(2,'0')+' · thank you');wordMat.opacity=Math.min(1,(m-88)/.6)*.9;}
-  else wordMat.opacity=0;
+  wordMat.opacity=0;   // the wall shows only what TouchDesigner drew
   // colour rig + haze
   let hz=0;const fogC=new THREE.Color(0,0,0);
   G5.forEach(g=>{const lv=rigAt(m,g,tmpC);RIG[g].forEach(L=>{L.color.copy(tmpC);L.intensity=lv*RIGMAX[g];});
@@ -560,13 +562,12 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;const t=now/1
   let arr=0,lie=0,rd=0,af=0,sf=0;
   if(ready){for(const k in people){const Q=people[k];const v=visAt(Q,m);Q.nodes.forEach(n=>n.visible=v);
     if(v&&Q.guest){if(Q.zone==='stay'&&Q.lying)lie++;if(Q.zone==='read')rd++;if(Q.zone==='after')af++;if(Q.zone==='sofa')sf++;}}}
-  for(let i=0;i<NG;i++)if(m>=GARR[i])arr++;
+  for(let i=0;i<NG;i++)if(m>=ARRV[i])arr++;
   els.arr.textContent=arr+' / '+NG;els.lie.textContent=lie;els.read.textContent=rd;els.after.textContent=af;els.sofa.textContent=sf;
-  counts.forEach((c,i)=>{p('tk'+i).textContent=c;p('tb'+i).style.width=(c/NG*100)+'%';});
-  const tot=counts[0]+counts[1]+counts[2];const sc=hex(sunCol);els.sunSw.style.background=sc;els.sunSw.style.color=sc;
-  els.sunTxt.textContent=tot?'스크린의 해 · 토큰 '+tot+'개로 섞인 색':'스크린의 해 · 토큰을 기다리는 중';
-  eHist.push(E);eHist.shift();meterBars.forEach((b,i)=>b.style.height=(8+eHist[i]*92)+'%');els.e.textContent=E.toFixed(2);
-  if(m>=81){if(!printDrawn)drawPrint();els.print.classList.add('on');}else{els.print.classList.remove('on');printDrawn=false;}
+  const sc=hex(wallCol);els.sunSw.style.background=sc;els.sunSw.style.color=sc;els.sunTxt.textContent='벽의 색 · 영상에서 실측 · 밝기 '+wallLum.toFixed(2);
+  const lv=tdAt(TDL,m),iv=tdAt(TDI,m);els.act.textContent=ACTN[+TDA[Math.min(180,Math.round(m*2))]];
+  eHist.push(lv);eHist.shift();meterBars.forEach((b,i)=>b.style.height=(8+eHist[i]*92)+'%');els.e.textContent=lv.toFixed(2);els.i.textContent=iv.toFixed(2);
+  drawPrint(m);els.print.classList.add('on');
   soundTick(m);
   // camera
   if(walking){walkStep(dt);}
