@@ -105,6 +105,37 @@ body.walking #data,body.walking #phase .test{display:none}
 }
 @media (hover:hover) and (pointer:fine){#pad{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* v8: clean HUD — the room and the wall are the subject */
+.brand{background:rgba(11,10,12,.55);border:1px solid var(--line);padding:8px 12px;border-radius:10px;backdrop-filter:blur(8px)}
+#views{display:none} body.free #views{display:flex}
+#phase{display:none!important}
+#cap{position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom,0px));transform:translate(-50%,6px);text-align:center;z-index:2;
+  pointer-events:none;opacity:0;transition:opacity .9s,transform .9s;width:min(560px,calc(100% - 32px));text-shadow:0 2px 18px rgba(0,0,0,.9)}
+#cap.on{opacity:1;transform:translate(-50%,0)}
+#cap .e{font:500 11px/1 var(--f-disp);letter-spacing:.18em;color:var(--accent);margin-bottom:8px}
+#cap .t{font:700 24px/1.25 var(--f-body)} #cap .d{font-size:14.5px;color:#E6DFD4;margin-top:6px}
+#data{display:none!important} body.datOpen #data{display:flex!important}
+.overlay{position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at center,rgba(5,4,5,.25),rgba(5,4,5,.88));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.overlay .in{text-align:center;max-width:560px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.overlay h1{font:700 clamp(32px,6vw,54px)/1.05 var(--f-disp);margin:0;letter-spacing:.01em}
+.overlay .sub{font-size:16px;color:#E6DFD4}.overlay .hint{font-size:12.5px;color:var(--muted)}
+.cta{font:700 16px/1 var(--f-body);background:var(--accent);color:#1a1209;padding:16px 28px;margin-top:14px}
+.cta:hover{background:#f6b878}
+.ghost{border:1px solid var(--line);padding:14px 22px;font-size:14px}
+#endCv{width:min(480px,86vw);height:auto;border-radius:12px;border:1px solid var(--line);margin:8px 0}
+#info .in{text-align:left;align-items:stretch;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;max-height:82vh;overflow:auto;backdrop-filter:blur(10px)}
+#info h2{margin:0;font:700 18px/1.3 var(--f-body)} #info h3{margin:10px 0 0;font:500 11px/1 var(--f-disp);letter-spacing:.16em;color:var(--accent);text-transform:uppercase}
+#info p{margin:0;font-size:13px;line-height:1.65;color:#D2CBC0}
+#info table{border-collapse:collapse;font-size:12.5px;color:#D2CBC0} #info td{padding:6px 8px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+#info td:first-child{white-space:nowrap;color:var(--ink)}
+#fade{position:fixed;inset:0;background:#050405;opacity:0;pointer-events:none;z-index:4;transition:opacity .6s}
+.rail,.time{transition:opacity 1.2s}
+body.cine .rail,body.cine .time{opacity:.3}
+.seg.flash{box-shadow:inset 0 0 0 1px var(--accent)}
+@media (max-width:760px){#cap{bottom:calc(104px + env(safe-area-inset-bottom,0px))} #cap .t{font-size:19px} #cap .d{font-size:13px}
+  .rail .group button{padding:7px 9px} #dataBtn,#labels{display:none}}
 </style>
 
 <div id="stage"></div>
@@ -116,9 +147,8 @@ body.walking #data,body.walking #phase .test{display:none}
 </div></div>
 
 <div class="rail">
-  <div class="brand"><b>The Pulse · Rest</b><span>90분 휴식 세션 디지털 트윈 · 20:00–21:30</span></div>
-  <div class="group" role="group" aria-label="시점">
-    <button id="v-auto" aria-pressed="true">자동 시점</button>
+  <div class="brand"><b>The Pulse · Rest</b></div>
+  <div class="group" role="group" aria-label="고정 시점" id="views">
     <button id="v-section" aria-pressed="false">전경</button>
     <button id="v-plan" aria-pressed="false">평면</button>
     <button id="v-lying" aria-pressed="false">누운 시점</button>
@@ -126,10 +156,13 @@ body.walking #data,body.walking #phase .test{display:none}
     <button id="v-after" aria-pressed="false">Afterglow</button>
     <button id="v-perf" aria-pressed="false">연주자</button>
   </div>
-  <div class="group" role="group" aria-label="걷기와 표시">
-    <button id="walk" aria-pressed="false">안으로 들어가기</button>
-    <button id="labels" aria-pressed="true">존 표시</button>
+  <div class="group" role="group" aria-label="보기">
+    <button id="v-auto" aria-pressed="true">자동 시점</button>
+    <button id="walk" aria-pressed="false">걷기</button>
+    <button id="labels" aria-pressed="false">존 표시</button>
+    <button id="dataBtn" aria-pressed="false">데이터</button>
     <button id="sound" aria-pressed="false">소리 켜기</button>
+    <button id="infoBtn" aria-label="이 시뮬레이터에 대해">i</button>
   </div>
 </div>
 
@@ -141,8 +174,9 @@ body.walking #data,body.walking #phase .test{display:none}
 <div id="pad" hidden aria-label="이동 패드"><i id="padKnob"></i></div>
 <div id="cross" hidden></div>
 
-<section class="panel" id="phase" aria-live="polite">
-  <div class="eyebrow" id="p-eye">① 입장 · 0–10분</div>
+<div id="cap" aria-live="polite"><div class="e" id="capE"></div><div class="t" id="capT"></div><div class="d" id="capD"></div></div>
+<section class="panel" id="phase" hidden>
+  <div class="eyebrow" id="p-eye">① 입장 · 20:00</div>
   <h2 id="p-title">Before anything, tea.</h2>
   <p id="p-body"></p>
   <div class="test"><b>이 순간 검증하는 것</b><span id="p-test"></span></div>
@@ -157,21 +191,40 @@ body.walking #data,body.walking #phase .test{display:none}
     <div class="meter" id="meter"></div>
     <div class="row"><span>벽 강도 · TD</span><b id="iTxt">0.00</b></div>
   </div>
-  <div class="row"><span>도착</span><b id="c-arr">0 / 14</b></div>
+  <div class="row"><span>게스트 · 시뮬레이션</span><b id="c-arr">0 / 6</b></div>
   <div class="row"><span>매트에 누움</span><b id="c-lie">0</b></div>
-  <div class="row"><span>읽는 벽</span><b id="c-read">0</b></div>
+  <b id="c-read" hidden>0</b>
   <div class="row"><span>Afterglow 바</span><b id="c-after">0</b></div>
   <div class="row"><span>조용한 소파</span><b id="c-sofa">0</b></div>
   <div id="print"><div class="eyebrow">PULSE PRINT · 그날의 흐름 한 줄</div><canvas id="printCv" width="480" height="300" aria-label="이 회차의 음악과 벽 데이터로 그린 한 줄"></canvas></div>
-  <div class="note-s hide-s">벽 영상과 TD 수치: 테스트 음악(2분 43초)으로 TouchDesigner를 실제로 돌린 결과를 90분에 배치 · 사람의 자세와 동선은 시뮬레이션 · 공간은 언더시티 레퍼런스(실제 장소 미정) · 인물은 저폴리 팩에서 종류별 1명씩</div>
-  <div class="note-s hide-s">에셋: Poly Haven (CC0) · Low Poly People (free pack) · Drink Glasses Pack, Ethereal Grace · Dessert Stand, OlegVerenko · Food Pack, Adrift Team (Fab Standard License) · “Game Ready | Free Chocolates” by Saritasa / Anna Denisova (CC BY)</div>
-  <div class="note-s hide-s">음악: ElevenLabs Music으로 생성한 섹션 트랙 + 듣기 1부 오프닝 드론과 해돋이는 자체 합성 · 소리는 섹션별 미리듣기</div>
 </aside>
 
+<div id="fade"></div>
+<div class="overlay" id="start" hidden><div class="in">
+  <div class="eyebrow">The Pulse · Rest</div>
+  <h1>Pulse Rest No.01</h1>
+  <div class="sub">누워서 함께 듣는 90분 · 20:00–21:30</div>
+  <button class="cta" id="startBtn">▶ 세션 시작 · 90초</button>
+  <div class="hint">1분이 1초로 흐릅니다 · 소리를 켜면 섹션 음악이 나옵니다</div>
+</div></div>
+<div class="overlay" id="end" hidden><div class="in">
+  <div class="sub">21:30 · 오늘의 세션이 끝났어요</div>
+  <canvas id="endCv" width="480" height="300" aria-label="PULSE PRINT, 오늘 밤의 한 줄"></canvas>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="cta" id="againBtn" style="margin-top:0">다시 보기</button><button class="ghost" id="freeBtn">방 둘러보기</button></div>
+</div></div>
+<div class="overlay" id="info" hidden><div class="in">
+  <h2>Pulse Rest 디지털 트윈</h2>
+  <p>벽 영상은 테스트 음악으로 TouchDesigner를 실제로 돌린 결과입니다. 사람의 움직임은 시뮬레이션이고, 공간은 레퍼런스(실제 장소 미정)입니다.</p>
+  <p>숫자의 출처: 장면·음악 레벨·벽 강도는 TD 분석 로그, 벽의 색은 재생 중인 영상을 실시간 측정, 게스트(6명)와 자세는 시뮬레이션.</p>
+  <h3>이 순간 검증하는 것</h3><table id="infoT"></table>
+  <h3>크레딧</h3>
+  <p class="note-s">에셋: Poly Haven (CC0) · Low Poly People (free pack) · Drink Glasses Pack, Ethereal Grace · Dessert Stand, OlegVerenko · Food Pack, Adrift Team (Fab Standard License) · “Game Ready | Free Chocolates” by Saritasa / Anna Denisova (CC BY) · 음악: ElevenLabs Music 섹션 트랙 + 오프닝 드론과 해돋이는 자체 합성</p>
+  <button class="ghost" id="infoClose" style="align-self:flex-start">닫기</button>
+</div></div>
 <div class="time">
   <div class="timeIn">
     <div class="tctl">
-      <button id="play" aria-pressed="true">일시정지</button>
+      <button id="play" aria-pressed="false">재생</button>
       <span class="clock" id="clock">20:00</span>
       <span class="ph" id="phName">입장</span>
       <div class="group" role="group" aria-label="속도">
@@ -221,6 +274,9 @@ const PHASES=[
    body:'오늘 밤 음악과 벽의 기록이 수평선 위에 한 줄로 그려지고, 조명이 해돋이처럼 밝아집니다. 같은 데이터로 만든 PULSE PRINT 엽서를 받고 21:30에 문을 닫습니다.',
    test:'재방문 의향, PULSE PRINT 공유율, 입장·퇴장 피로도 1–5점'}
 ];
+const CAP=[['차 한 잔으로 시작해요','신발을 벗고, 차를 받고, 자리를 찾아요.'],['불이 꺼지고, 모두 눕는다','징 한 번. 벽 가운데서 링이 퍼져요.'],['누워서, 같은 음악을','선은 저음에, 입자는 고음에 반응해요.'],['음악이 차오른다','색이 바뀌고 흐름이 빨라져요.'],['해가 떠오르는 순간','90분 중 가장 밝은 단 한 번.'],['해만 남았다가 사라진다','선과 입자가 먼저 잠들어요.'],['조금 더 낮게','누워 있어도, 앉아도 괜찮아요.'],['Afterglow','차와 핑거푸드, 낮은 대화.'],['오늘 밤이 한 줄로','같은 데이터로 PULSE PRINT 엽서를 받아요.']];
+const CAPTIME=['20:00','20:10','20:15','20:32','20:42','20:50','20:55','21:05','21:20'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const NG=6, PEAK=42; const ARRV=[1,2.5,3,4,5.5,7];
 /* TouchDesigner analysis log (rest_v7_test), one value per half minute, 0–90 min: wall intensity ×100, music level ×100, act index */
 const TDI=[55,55,55,52,50,48,46,44,43,42,40,39,38,42,49,49,48,45,45,43,39,28,27,30,30,30,29,28,27,27,34,36,36,36,38,39,41,41,42,42,42,43,44,43,43,43,43,44,45,45,45,45,45,45,45,46,46,45,45,45,45,45,45,45,66,67,69,68,69,69,71,72,73,73,74,74,74,74,75,75,73,74,74,73,93,92,90,89,88,88,86,86,87,87,86,85,85,85,86,87,60,49,46,44,42,40,38,36,35,34,35,35,35,35,35,35,37,41,41,40,39,38,37,37,41,41,40,39,38,37,27,26,26,26,27,28,31,30,30,30,30,29,29,29,29,28,28,28,28,28,28,27,27,27,28,28,28,28,28,28,28,28,37,49,55,55,55,55,55,54,54,54,53,52,52,51,52,52,51,60,60];
@@ -392,7 +448,7 @@ loader.load('venue_twin.json',g=>{
     const ud=o.userData||{};if(ud.person){const P=people[ud.person]||(people[ud.person]={nodes:[],win:[]});P.nodes.push(o);if(!P.win.length&&ud.vis)P.win=deckWin(ud.vis.split(';').map(s=>s.split('-').map(Number)));}});
     pg.scene.updateMatrixWorld(true);const bx=new THREE.Box3(),cc=new THREE.Vector3();
     Object.entries(people).forEach(([k,P])=>{if(P.zone)return;bx.makeEmpty();P.nodes.forEach(n=>bx.expandByObject(n));bx.getCenter(cc);P.guest=/^P\d\d_/.test(k);P.zone=zoneOf(cc.x,cc.z);P.lying=/_lie$/.test(k)||(bx.max.y-bx.min.y)<.6;});
-    ready=true;document.getElementById('load').hidden=true;});
+    ready=true;document.getElementById('load').hidden=true;document.getElementById('start').hidden=false;});
 },x=>{const tot=x.total||9.5e6;const k=Math.min(1,x.loaded/tot);loadBar.style.width=(k*100)+'%';loadTxt.textContent='3D 모델 '+(x.loaded/1e6).toFixed(1)+' / '+(tot/1e6).toFixed(1)+' MB';},
 err=>{loadTxt.textContent='3D 모델을 불러오지 못했습니다. 페이지를 새로고침해 주세요.';});
 
@@ -421,7 +477,7 @@ function drawPrint(m){const upto=Math.min(80,m);if(Math.abs(upto-printUpTo)<.25)
 /* the wall video is measured, not guessed: its average colour lights the room */
 const smp=document.createElement('canvas');smp.width=16;smp.height=6;const sg=smp.getContext('2d',{willReadFrequently:true});
 let wallLum=0,lastSmp=0;const wallCol=new THREE.Color(0xDB6A48);
-function sampleWall(now){if(now-lastSmp<120||!wallVid.videoWidth)return;lastSmp=now;
+function sampleWall(now){if(now-lastSmp<250||!wallVid.videoWidth)return;lastSmp=now;
   try{sg.drawImage(wallVid,0,0,16,6);const d=sg.getImageData(0,0,16,6).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];}
     const n=d.length/4;r/=n*255;g/=n*255;b/=n*255;wallLum=.2126*r+.7152*g+.0722*b;const mx=Math.max(r,g,b,1e-3);wallCol.setRGB(r/mx,g/mx,b/mx);}catch(e){}}
 
@@ -431,7 +487,7 @@ PHASES.forEach(p=>{const s=document.createElement('div');s.className='seg'+(p.si
   s.style.flex=(p.b-p.a)+' 0 0';s.textContent=p.seg;s.title=p.seg+' · '+p.a+'–'+p.b+'분';track.appendChild(s);});
 const pk=document.createElement('div');pk.className='peak';pk.style.left=(PEAK/90*100)+'%';track.appendChild(pk);
 const headEl=document.createElement('div');headEl.className='head';track.appendChild(headEl);
-let m=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,speed=1;
+let m=0,playing=false,speed=1;
 function seekFrom(e){const r=track.getBoundingClientRect();m=Math.max(0,Math.min(90,(e.clientX-r.left)/r.width*90));}
 let drag=false;
 track.addEventListener('pointerdown',e=>{drag=true;track.setPointerCapture(e.pointerId);seekFrom(e);});
@@ -458,18 +514,46 @@ let auto=true,viewNow='',anim=null;
 function go(key,fromAuto){if(key===viewNow&&fromAuto)return;viewNow=key;const v=VIEWS[key];
   anim={t0:performance.now(),dur:fromAuto?2600:1400,fp:camera.position.clone(),ft:controls.target.clone(),tp:new THREE.Vector3(...v.p),tt:new THREE.Vector3(...v.t)};
   VK.forEach(k=>document.getElementById('v-'+k).setAttribute('aria-pressed',!auto&&k===key));}
-function setAuto(a){auto=a;document.getElementById('v-auto').setAttribute('aria-pressed',a);if(a)viewNow='';}
+function setAuto(a){auto=a;document.getElementById('v-auto').setAttribute('aria-pressed',a);document.body.classList.toggle('free',!a);if(a){viewNow='';anim=null;}}
 VK.forEach(k=>document.getElementById('v-'+k).onclick=()=>{if(walking)setWalk(false);setAuto(false);go(k);});
 document.getElementById('v-auto').onclick=()=>{if(walking)setWalk(false);setAuto(!auto);};
-controls.addEventListener('start',()=>{if(auto&&!anim)setAuto(false);});
+controls.addEventListener('start',()=>{if(auto)setAuto(false);});
+/* ===== camera director: moving shots, spring-followed so position and gaze never snap; target lags the body ===== */
+const SHOTS=[ // [from min, to min, pos0, look0, pos1, look1, hold fraction]
+ [0,4,[7.2,3.2,5.2],[-2,.6,1.5],[6.0,2.4,4.6],[-4,1.3,1.5]],
+ [4,10,[7.8,2.5,5.2],[1.5,.8,.4],[7.0,2.25,5.9],[.5,.8,.9]],
+ [10,15,[5.5,1.8,3.5],[-8.4,1.8,1.35],[4.4,1.7,3.25],[-8.4,1.85,1.35]],
+ [15,20,[-.6,1.6,5.3],[-8.4,1.75,.9],[-1.2,1.5,5.0],[-8.4,1.75,1.1]],
+ [20,32,[-1.0,.5,4.6],[-8.4,1.9,1.6],[-1.7,.45,3.6],[-8.4,1.95,1.5]],
+ [32,42,[-1.3,.5,2.6],[-8.4,1.95,1.4],[-2.5,.52,1.8],[-8.4,1.95,1.35]],
+ [42,50,[-2.8,.55,1.5],[-8.4,2.0,1.35],[-1.6,.6,1.7],[-8.4,2.0,1.35],.3],
+ [50,55,[-1.6,.6,1.7],[-8.4,1.8,1.35],[2.5,2.0,3.6],[-8.4,1.6,1.35]],
+ [55,65,[2.0,.7,5.0],[-8.4,1.6,1.0],[1.0,.7,5.1],[-8.4,1.6,1.2]],
+ [65,80,[6.2,2.1,-.4],[-6,1.3,.2],[6.2,2.0,.4],[-6,1.3,.6]],
+ [80,88,[-2.6,1.4,3.6],[-8.4,1.95,1.6],[-2.6,1.4,2.2],[-8.4,1.95,1.1]],
+ [88,90.01,[2.0,2.4,4.4],[-8.4,1.6,1.35],[7.0,3.2,5.0],[-4,1.2,1.4]]];
+const dP=new THREE.Vector3(),dT=new THREE.Vector3(),cT=new THREE.Vector3(),q1=new THREE.Vector3(),q2=new THREE.Vector3();
+let shotNow=-1,lastDirM=-9,fadeT=0;const fadeEl=document.getElementById('fade');
+function shotAt(m){for(let i=0;i<SHOTS.length;i++)if(m<SHOTS[i][1])return i;return SHOTS.length-1;}
+function director(m,dt,now){const i=shotAt(m),S=SHOTS[i];let k=Math.max(0,Math.min(1,(m-S[0])/(S[1]-S[0])));
+  if(S[6])k=Math.max(0,(k-S[6])/(1-S[6]));let e=k*k*(3-2*k);if(RM)e=.5;
+  dP.fromArray(S[2]).lerp(q1.fromArray(S[4]),e);dT.fromArray(S[3]).lerp(q2.fromArray(S[5]),e);
+  let snap=shotNow<0||Math.abs(m-lastDirM)>2.5;
+  if(i!==shotNow){if(RM&&shotNow>=0){fadeEl.style.opacity=1;fadeT=now+450;}shotNow=i;}
+  if(RM&&fadeT){if(now<fadeT)return;snap=true;fadeT=0;fadeEl.style.opacity=0;}
+  lastDirM=m;
+  if(snap){camera.position.copy(dP);cT.copy(dT);}
+  else{camera.position.lerp(dP,1-Math.exp(-dt/1.1));cT.lerp(dT,1-Math.exp(-dt/1.6));}
+  controls.target.copy(cT);}
 function autoView(m){if(m<10)return'entry';if(m<15)return'section';if(m<20)return'perf';if(m<46)return'lying';if(m<55)return'section';if(m<65)return'lying';if(m<78)return'after';return'section';}
+document.body.classList.add('labels-off');
 document.getElementById('labels').onclick=e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',on);document.body.classList.toggle('labels-off',!on);};
 
 /* ================= walk mode ================= */
 let walking=false,lying=false,yaw=Math.PI/2,pitch=0,eye=1.6;const pos=new THREE.Vector3(6.4,1.6,-1.6);
 const keys={};let padV={x:0,y:0};
 const walkBtn=document.getElementById('walk'),help=document.getElementById('walkHelp'),pad=document.getElementById('pad'),cross=document.getElementById('cross'),lieBtn=document.getElementById('lieBtn');
-function setWalk(on){walking=on;walkBtn.setAttribute('aria-pressed',on);walkBtn.textContent=on?'걷기 끝내기':'안으로 들어가기';
+function setWalk(on){walking=on;walkBtn.setAttribute('aria-pressed',on);walkBtn.textContent=on?'걷기 끝':'걷기';
   help.hidden=!on;pad.hidden=!on;cross.hidden=!on;document.body.classList.toggle('walking',on);controls.enabled=!on;anim=null;
   if(on){setAuto(false);VK.forEach(k=>document.getElementById('v-'+k).setAttribute('aria-pressed',false));
     pos.set(6.4,0,-1.6);yaw=Math.PI/2;pitch=-.05;}
@@ -506,9 +590,9 @@ function walkStep(dt){
 const LABELS=[
   {t:'입구 · 신발과 차',p:[6.6,1.7,-1.9],c:'#F2A65A'},
   {t:'머무는 존 · 매트 11',p:[1.0,.6,3.55],c:'#C9C3B8'},
-  {t:'읽는 벽 · 램프',p:[7.5,1.5,3.3],c:'#ffc28a'},
+  {t:'램프 벽',p:[7.5,1.5,3.3],c:'#ffc28a'},
   {t:'Afterglow 바 · 차와 핑거푸드',p:[2.06,1.4,-1.15],c:'#F2A65A'},
-  {t:'연주자 + 오퍼레이터',p:[-3.4,1.7,.1],c:'#9C958B'},
+  {t:'연주·운영 자리',p:[-3.4,1.7,.1],c:'#9C958B'},
   {t:'프로젝션 벽 7.7×2.7m',p:[-8.2,3.45,1.35],c:'#9DB7C4'},
   {t:'조용한 소파',p:[-3.6,1.1,4.6],c:'#C9C3B8'}
 ].map(o=>{const el=document.createElement('div');el.className='label';el.style.setProperty('--c',o.c);el.innerHTML='<i></i>'+o.t;document.body.appendChild(el);return{el,v:new THREE.Vector3(...o.p)};});
@@ -537,10 +621,20 @@ function p(id){return document.getElementById(id);}
 const els={eye:p('p-eye'),title:p('p-title'),body:p('p-body'),test:p('p-test'),clock:p('clock'),ph:p('phName'),arr:p('c-arr'),lie:p('c-lie'),read:p('c-read'),after:p('c-after'),sofa:p('c-sofa'),sunSw:p('sunSw'),sunTxt:p('sunTxt'),e:p('eTxt'),i:p('iTxt'),act:p('actTxt'),print:p('print')};
 let phaseNow=-1,last=performance.now(),wallT=0;const v3=new THREE.Vector3();
 const K=1/48; // Blender watts → three.js point-light intensity
+let dprT=0,dprN=0,dpr=Math.min(devicePixelRatio,1.5);renderer.setPixelRatio(dpr);
+const capEl=document.getElementById('cap'),capE=document.getElementById('capE'),capT=document.getElementById('capT'),capD=document.getElementById('capD');let capTimer=0;
+function showCap(i){capE.textContent=CAPTIME[i]+' · '+PHASES[i].seg;capT.textContent=CAP[i][0];capD.textContent=CAP[i][1];capEl.classList.add('on');
+  clearTimeout(capTimer);capTimer=setTimeout(()=>capEl.classList.remove('on'),4500);
+  const sg=track.querySelectorAll('.seg');sg.forEach((x,j)=>x.classList.toggle('flash',j===i));}
+const endEl=document.getElementById('end'),endCv=document.getElementById('endCv');let ended=false;
+function showEnd(){ended=true;printUpTo=-1;drawPrint(80);endCv.getContext('2d').drawImage(pcv,0,0);endEl.hidden=false;}
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;const t=now/1000;
-  if(playing&&!drag){m+=dt*speed;if(m>=90){m=90;setPlay(false);}}
+  if(document.hidden){requestAnimationFrame(frame);return;}
+  dprT+=dt;dprN++;if(dprT>2){const f=dprN/dprT;const nd=f<40?Math.max(1,dpr-.25):(f>57?Math.min(devicePixelRatio,1.5,dpr+.25):dpr);if(nd!==dpr){dpr=nd;renderer.setPixelRatio(dpr);renderer.setSize(innerWidth,innerHeight);}dprT=0;dprN=0;}
+  if(playing&&!drag){m+=dt*speed;if(m>=90){m=90;setPlay(false);if(!ended)showEnd();}}
+  document.body.classList.toggle('cine',playing&&m>=42&&m<45.5);
   const pi=PHASES.findIndex(q=>m<q.b);const P=PHASES[pi<0?PHASES.length-1:pi];
-  if(pi!==phaseNow){phaseNow=pi;els.eye.textContent=P.eye;els.title.textContent=P.title;els.body.textContent=P.body;els.test.textContent=P.test;els.ph.textContent=P.seg;}
+  if(pi!==phaseNow){if(playing||phaseNow>=0)showCap(pi<0?PHASES.length-1:pi);phaseNow=pi;els.eye.textContent=P.eye;els.title.textContent=P.title;els.body.textContent=P.body;els.test.textContent=P.test;els.ph.textContent=P.seg;}
   const hh=20+Math.floor(m/60),mm=Math.floor(m%60);els.clock.textContent=hh+':'+String(mm).padStart(2,'0');
   headEl.style.left=(m/90*100)+'%';track.setAttribute('aria-valuenow',Math.round(m));
   // light cues
@@ -567,12 +661,12 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;const t=now/1
   const sc=hex(wallCol);els.sunSw.style.background=sc;els.sunSw.style.color=sc;els.sunTxt.textContent='벽의 색 · 영상에서 실측 · 밝기 '+wallLum.toFixed(2);
   const lv=tdAt(TDL,m),iv=tdAt(TDI,m);els.act.textContent=ACTN[+TDA[Math.min(180,Math.round(m*2))]];
   eHist.push(lv);eHist.shift();meterBars.forEach((b,i)=>b.style.height=(8+eHist[i]*92)+'%');els.e.textContent=lv.toFixed(2);els.i.textContent=iv.toFixed(2);
-  drawPrint(m);els.print.classList.add('on');
+  if(document.body.classList.contains('datOpen'))drawPrint(m);els.print.classList.add('on');
   soundTick(m);
   // camera
   if(walking){walkStep(dt);}
   else{
-    if(auto)go(autoView(m),true);
+    if(auto&&!anim)director(m,dt,now);
     if(anim){const k=Math.min(1,(now-anim.t0)/anim.dur);const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
       camera.position.lerpVectors(anim.fp,anim.tp,e);controls.target.lerpVectors(anim.ft,anim.tt,e);if(k>=1)anim=null;}
     controls.update();
@@ -582,8 +676,21 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;const t=now/1
   LABELS.forEach(l=>{v3.copy(l.v).project(camera);const vis=v3.z<1&&Math.abs(v3.x)<1.05&&Math.abs(v3.y)<1.05;l.el.style.opacity=vis?1:0;
     l.el.style.transform=`translate(${(v3.x*.5+.5)*innerWidth}px,${(-v3.y*.5+.5)*innerHeight}px) translate(-50%,-100%)`;});
   requestAnimationFrame(frame);}
-camera.position.set(...VIEWS.entry.p);controls.target.set(...VIEWS.entry.t);
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+camera.position.set(7.2,3.2,5.2);controls.target.set(-2,.6,1.5);
+function fitFov(){camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<1?74:58;camera.updateProjectionMatrix();}fitFov();
+addEventListener('resize',()=>{fitFov();renderer.setSize(innerWidth,innerHeight);});
+const startEl=document.getElementById('start');
+function begin(){phaseNow=-1;startEl.hidden=true;endEl.hidden=true;ended=false;m=0;shotNow=-1;setAuto(true);if(walking)setWalk(false);setPlay(true);
+  if(!soundOn)document.getElementById('sound').click();}
+document.getElementById('startBtn').onclick=begin;document.getElementById('againBtn').onclick=begin;
+document.getElementById('freeBtn').onclick=()=>{endEl.hidden=true;setAuto(false);go('section');};
+const infoEl=document.getElementById('info');
+document.getElementById('infoT').innerHTML=PHASES.map((p,i)=>`<tr><td>${CAPTIME[i]} ${p.seg}</td><td>${p.test}</td></tr>`).join('');
+document.getElementById('infoBtn').onclick=()=>infoEl.hidden=false;document.getElementById('infoClose').onclick=()=>infoEl.hidden=true;
+infoEl.addEventListener('click',e=>{if(e.target===infoEl)infoEl.hidden=true;});
+document.getElementById('dataBtn').onclick=e=>{const on=!document.body.classList.contains('datOpen');document.body.classList.toggle('datOpen',on);e.currentTarget.setAttribute('aria-pressed',on);printUpTo=-1;};
+addEventListener('keydown',e=>{if(e.key==='Escape'){infoEl.hidden=true;}});
+if(location.hash==='#debug')window.__sim={seek:x=>{m=x;},get m(){return m;},cam:camera,begin,setSpeed:x=>{speed=x;}};
 requestAnimationFrame(frame);
 })();
 </script>
