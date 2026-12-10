@@ -385,7 +385,7 @@ loader.load('venue_twin.json',g=>{
   new THREE.GLTFLoader().load('people_v03.glb',pg=>{scene.add(pg.scene);pg.scene.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(tintMat);}
     const ud=o.userData||{};if(ud.person){const P=people[ud.person]||(people[ud.person]={nodes:[],win:[]});P.nodes.push(o);if(!P.win.length&&ud.vis)P.win=ud.vis.split(';').map(s=>s.split('-').map(Number));}});
     pg.scene.updateMatrixWorld(true);const bx=new THREE.Box3(),cc=new THREE.Vector3();
-    Object.entries(people).forEach(([k,P])=>{if(P.zone)return;bx.makeEmpty();P.nodes.forEach(n=>bx.expandByObject(n));bx.getCenter(cc);P.guest=/^P\d\d_/.test(k);P.zone=zoneOf(cc.x,cc.z);P.lying=(bx.max.y-bx.min.y)<.6;});
+    Object.entries(people).forEach(([k,P])=>{if(P.zone)return;bx.makeEmpty();P.nodes.forEach(n=>bx.expandByObject(n));bx.getCenter(cc);P.guest=/^P\d\d_/.test(k);P.zone=zoneOf(cc.x,cc.z);P.lying=/_lie$/.test(k)||(bx.max.y-bx.min.y)<.6;});
     ready=true;document.getElementById('load').hidden=true;});
 },x=>{const tot=x.total||9.5e6;const k=Math.min(1,x.loaded/tot);loadBar.style.width=(k*100)+'%';loadTxt.textContent='3D 모델 '+(x.loaded/1e6).toFixed(1)+' / '+(tot/1e6).toFixed(1)+' MB';},
 err=>{loadTxt.textContent='3D 모델을 불러오지 못했습니다. 페이지를 새로고침해 주세요.';});
