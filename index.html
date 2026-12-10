@@ -294,9 +294,12 @@ const wallMat=new THREE.ShaderMaterial({uniforms:U,
 const wallVid=document.createElement('video');wallVid.src='wall.mp4';wallVid.muted=true;wallVid.playsInline=true;wallVid.preload='auto';wallVid.crossOrigin='anonymous';
 const wallTex=new THREE.VideoTexture(wallVid);wallTex.encoding=THREE.sRGBEncoding;
 const wallVMat=new THREE.MeshBasicMaterial({map:wallTex,toneMapped:false});
-function syncWall(m){const want=Math.min(m,89.9);if(!wallVid.duration)return;
-  if(playing&&!drag){wallVid.playbackRate=Math.max(.25,Math.min(8,speed));if(wallVid.paused)wallVid.play().catch(()=>{});if(Math.abs(wallVid.currentTime-want)>.5)wallVid.currentTime=want;}
-  else{if(!wallVid.paused)wallVid.pause();if(Math.abs(wallVid.currentTime-want)>.05)wallVid.currentTime=want;}}
+let wallPend=false;
+function syncWall(){if(!wallVid.duration||wallVid.seeking)return;
+  if(playing&&!drag&&m<89.9){const r=Math.max(.25,Math.min(8,speed));if(wallVid.playbackRate!==r)wallVid.playbackRate=r;
+    if(wallVid.paused){if(!wallPend){wallPend=true;wallVid.currentTime=m;wallVid.play().catch(()=>{}).finally(()=>{wallPend=false;});}}
+    else{const d=wallVid.currentTime-m;if(Math.abs(d)<2)m=wallVid.currentTime;else wallVid.currentTime=m;}}   // the video is the clock: no seeking every frame
+  else{if(!wallVid.paused)wallVid.pause();if(Math.abs(wallVid.currentTime-Math.min(m,89.9))>.08)wallVid.currentTime=Math.min(m,89.9);}}
 const wall=new THREE.Mesh(new THREE.PlaneGeometry(7.7,2.7),wallVMat);wall.rotation.y=Math.PI/2;wall.position.set(-8.40,1.9,1.35);scene.add(wall);
 const wordCv=document.createElement('canvas');wordCv.width=1024;wordCv.height=256;
 const wordTex=new THREE.CanvasTexture(wordCv);wordTex.encoding=THREE.sRGBEncoding;
@@ -541,7 +544,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;const t=now/1
   // projection
   const counts=tokenCounts(m);sunCol.lerp(mixColor(counts),.05);
   const E=curve(C.energy,m)*(.85+.15*Math.pow(Math.max(0,Math.sin(t*Math.PI*1.1)),8));
-  wallT+=dt*curve(C.speed,m)*6*(1+E);syncWall(m);
+  wallT+=dt*curve(C.speed,m)*6*(1+E);syncWall();
   U.t.value=wallT;U.gain.value=curve(C.gain,m)*(.75+.35*E);U.width.value=.010+.004*curve(C.gather,m);U.gather.value=curve(C.gather,m);
   U.tint.value=curve(C.tint,m);U.sunR.value=curve(C.sunR,m);U.halo.value=curve(C.halo,m);U.warm.value=curve(C.warm,m);U.energy.value=E;
   if(m>=1&&m<9){setWord('No.'+String(night).padStart(2,'0'));wordMat.opacity=Math.min(1,(m-1)/1)*Math.min(1,(9-m)/1)*.9;}
