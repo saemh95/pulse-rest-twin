@@ -689,7 +689,7 @@ document.getElementById('infoBtn').onclick=()=>infoEl.hidden=false;document.getE
 infoEl.addEventListener('click',e=>{if(e.target===infoEl)infoEl.hidden=true;});
 document.getElementById('dataBtn').onclick=e=>{const on=!document.body.classList.contains('datOpen');document.body.classList.toggle('datOpen',on);e.currentTarget.setAttribute('aria-pressed',on);printUpTo=-1;};
 addEventListener('keydown',e=>{if(e.key==='Escape'){infoEl.hidden=true;}});
-if(location.hash==='#debug')window.__sim={get snd(){return cur?{paused:cur.paused,t:cur.currentTime,v:cur.volume,src:cur.src,err:cur.error&&cur.error.code,rs:cur.readyState,soundOn}:{none:true,soundOn};},seek:x=>{m=x;},get m(){return m;},cam:camera,begin,setSpeed:x=>{speed=x;}};
+if(location.hash==='#debug')window.__sim={get snd(){return {muted:wallVid.muted,paused:wallVid.paused,t:+wallVid.currentTime.toFixed(2),tracks:(wallVid.audioTracks?wallVid.audioTracks.length:(wallVid.mozHasAudio??wallVid.webkitAudioDecodedByteCount)),soundOn};},seek:x=>{m=x;},get m(){return m;},cam:camera,begin,setSpeed:x=>{speed=x;}};
 requestAnimationFrame(frame);
 })();
 </script>
